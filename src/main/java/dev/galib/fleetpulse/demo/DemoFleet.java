@@ -41,7 +41,7 @@ public class DemoFleet {
         this.enabled = enabled;
     }
 
-    @Scheduled(every = "{fleetpulse.demo.every}", delay = 3, concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
+    @Scheduled(every = "{fleetpulse.demo.every}", delayed = "3s", concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
     void tick() {
         if (!enabled) {
             return;

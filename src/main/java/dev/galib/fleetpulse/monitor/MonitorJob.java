@@ -13,7 +13,7 @@ public class MonitorJob {
         this.monitor = monitor;
     }
 
-    @Scheduled(every = "{fleetpulse.sweep-every}", delay = 5, concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
+    @Scheduled(every = "{fleetpulse.sweep-every}", delayed = "5s", concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
     void run() {
         MonitorService.SweepResult r = monitor.sweep();
         if (r.wentOffline() > 0 || r.escalated() > 0) {
