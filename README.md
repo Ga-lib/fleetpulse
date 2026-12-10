@@ -48,20 +48,19 @@ The sign-in page has one-click buttons for both. Sign in as one, then the other:
 
 ## How it works
 
-```
-device ──POST /ingest/v1/devices/{id}/heartbeat  (X-Device-Token, optional errorCode + temperature)
-   │
-   ▼
-HeartbeatService ── healthy ──► ONLINE, auto-resolve outage + fault incidents
-   │
-   └─ fault code ──► DEGRADED, open DEVICE_FAULT incident (severity from the fault catalogue)
-
-Watchdog sweep (every 10 s)
-   ├─ device silent for 3 heartbeat intervals ──► OFFLINE, open HEARTBEAT_MISSED incident
-   │                                              (P1 for critical devices, else P2)
-   └─ OPEN incident past its acknowledgement deadline ──► escalate L1 → L2 → L3
-
-Operator (own company only) ──► acknowledge (stops escalation) ──► resolve, with notes on the timeline
+```mermaid
+flowchart TD
+    D["Device"] -->|"heartbeat + X-Device-Token<br/>optional errorCode, temperature"| H{"HeartbeatService"}
+    H -->|"healthy"| ON["ONLINE"]
+    H -->|"fault code"| DG["DEGRADED<br/>DEVICE_FAULT incident<br/>severity from fault catalogue"]
+    W["Watchdog sweep<br/>every 10 s"] -->|"silent for 3 intervals"| OFF["OFFLINE<br/>HEARTBEAT_MISSED incident<br/>P1 if critical, else P2"]
+    DG --> I["Incident OPEN<br/>assigned to L1 on-call"]
+    OFF --> I
+    I -->|"not acknowledged in time"| E["Escalate<br/>L1 → L2 supervisor → L3 manager"]
+    E -.->|"still OPEN"| I
+    I -->|"operator acknowledges<br/>own company only"| AK["ACKNOWLEDGED<br/>escalation stops"]
+    AK -->|"resolve with a note"| RS["RESOLVED<br/>every step on the timeline"]
+    ON -.->|"device recovered:<br/>auto-resolve"| RS
 ```
 
 ![Incident timeline: opened, escalated to L2, acknowledged with a dispatch note](docs/img/incident-timeline.jpg)
@@ -78,6 +77,38 @@ Fault catalogue (excerpt):
 | `STOCK_LOW` | Stock or cash running low | P3 |
 
 Unknown codes are treated as P2 so nothing is silently ignored.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    DV[Devices] -->|X-Device-Token| IN[Ingest API]
+    OP[Operations console / Swagger] -->|HTTP Basic, bcrypt| API[Operator API<br/>tenant-scoped]
+    IN --> SV[Services<br/>heartbeats · incidents · escalation]
+    API --> SV
+    WD[Watchdog<br/>Quarkus Scheduler] --> SV
+    SV --> PN[Hibernate Panache]
+    PN --> DB[(PostgreSQL / H2<br/>Flyway migrations)]
+```
+
+```mermaid
+erDiagram
+    TENANTS ||--o{ APP_USERS : employs
+    TENANTS ||--o{ DEVICES : owns
+    DEVICES ||--o{ INCIDENTS : raises
+    INCIDENTS ||--o{ INCIDENT_EVENTS : "timeline"
+    DEVICES {
+        string status "PENDING | ONLINE | DEGRADED | OFFLINE"
+        string token_hash "SHA-256 of the device token"
+    }
+    INCIDENTS {
+        string severity "P1 | P2 | P3"
+        string status "OPEN | ACKNOWLEDGED | RESOLVED"
+        int escalation_level "1-3"
+    }
+```
+
+Every table that holds company data carries its tenant, and every operator query filters on it.
 
 ## Tenant isolation
 
