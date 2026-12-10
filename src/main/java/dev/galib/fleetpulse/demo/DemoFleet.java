@@ -57,7 +57,8 @@ public class DemoFleet {
                 s.silentTicks--;
                 continue;
             }
-            if (s.faultTicks == 0 && random.nextDouble() < 0.006) {
+            // Random outages start only after the first few ticks, so every device has reported at least once.
+            if (tick > 3 && s.faultTicks == 0 && random.nextDouble() < 0.006) {
                 s.silentTicks = 6 + random.nextInt(35);
                 continue;
             }
