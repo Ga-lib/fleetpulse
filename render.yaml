@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: fleetpulse
+    runtime: docker
+    plan: free
+    healthCheckPath: /q/health/ready
+    autoDeploy: true
