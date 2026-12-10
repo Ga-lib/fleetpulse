@@ -32,7 +32,7 @@ jobs:
           curl -fs http://localhost:10000/q/health/ready
           curl -fs -o /dev/null http://localhost:10000/
           sleep 40
-          curl -fs -u kansai.ops:ops-secret http://localhost:10000/api/v1/overview | tee overview.json
+          curl -fs -u bengal.ops:ops-secret http://localhost:10000/api/v1/overview | tee overview.json
           echo
           # the demo fleet must be sending heartbeats by now
           python3 -c "import json; d=json.load(open('overview.json')); s=d['devicesByStatus']; assert s['PENDING'] == 0 and s['ONLINE'] > 0, s"

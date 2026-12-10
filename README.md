@@ -41,8 +41,8 @@ reports faults (cash jams, low stock, tamper alarms), so the queue fills and esc
 
 | Company | Sign in | Fleet |
 |---|---|---|
-| Kansai Vending Co. | `kansai.ops` / `ops-secret` | 8 vending machines and cash recyclers in Osaka, Kyoto and Kobe |
-| Metro Kiosk Systems | `metro.ops` / `ops-secret` | 6 ticket and information kiosks at Tokyo stations |
+| Bengal Vending Co. | `bengal.ops` / `ops-secret` | 8 vending machines and cash recyclers in Dhaka, Chattogram and Sylhet |
+| Metro Kiosk Systems | `metro.ops` / `ops-secret` | 6 ticket and information kiosks at Dhaka Metro Rail stations |
 
 The sign-in page has one-click buttons for both. Sign in as one, then the other: neither can see the other's devices.
 
@@ -81,7 +81,7 @@ Unknown codes are treated as P2 so nothing is silently ignored.
 
 ## Tenant isolation
 
-![The second company sees only its own Tokyo kiosks; its critical kiosk outage has escalated to L3](docs/img/tenant-metro.jpg)
+![The second company sees only its own metro station kiosks](docs/img/tenant-metro.jpg)
 
 ## API
 
@@ -108,7 +108,7 @@ Try it with curl against a local run:
 
 ```bash
 # register a device (the token is shown only in this response)
-curl -u kansai.ops:ops-secret -H 'Content-Type: application/json' \
+curl -u bengal.ops:ops-secret -H 'Content-Type: application/json' \
   -d '{"externalId":"VM-TEST-1","name":"Test machine","kind":"VENDING","location":"Lab","critical":false,"heartbeatIntervalSec":30}' \
   http://localhost:8080/api/v1/devices
 

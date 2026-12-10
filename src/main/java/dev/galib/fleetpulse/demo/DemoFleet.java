@@ -77,13 +77,13 @@ public class DemoFleet {
     /** A few fixed events shortly after start-up, so a fresh demo shows every kind of incident. */
     private static void script(String externalId, State s) {
         switch (externalId) {
-            case "KS-SBY-01" -> s.silentTicks = 45;
-            case "VM-KYO-002" -> s.silentTicks = 12;
-            case "CR-KYO-001" -> {
+            case "KS-FRM-01" -> s.silentTicks = 45;
+            case "VM-SYL-001" -> s.silentTicks = 12;
+            case "CR-CTG-001" -> {
                 s.fault = "CASH_JAM";
                 s.faultTicks = 40;
             }
-            case "VM-OSK-002" -> {
+            case "VM-DHK-002" -> {
                 s.fault = "STOCK_LOW";
                 s.faultTicks = 25;
             }

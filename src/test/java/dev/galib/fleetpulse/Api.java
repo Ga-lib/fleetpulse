@@ -18,8 +18,8 @@ public final class Api {
     public record Registered(String id, String token, String externalId) {
     }
 
-    public static RequestSpecification kansai() {
-        return as("kansai.ops");
+    public static RequestSpecification bengal() {
+        return as("bengal.ops");
     }
 
     public static RequestSpecification metro() {

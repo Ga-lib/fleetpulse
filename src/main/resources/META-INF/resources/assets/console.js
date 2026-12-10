@@ -68,8 +68,8 @@
   // ---------- sign in ----------
 
   const DEMO = [
-    { user: 'kansai.ops', label: 'Kansai Vending Co.', what: 'vending machines and cash recyclers in Osaka, Kyoto, Kobe' },
-    { user: 'metro.ops', label: 'Metro Kiosk Systems', what: 'ticket and information kiosks at Tokyo stations' }
+    { user: 'bengal.ops', label: 'Bengal Vending Co.', what: 'vending machines and cash recyclers in Dhaka, Chattogram, Sylhet' },
+    { user: 'metro.ops', label: 'Metro Kiosk Systems', what: 'ticket and information kiosks at Dhaka Metro Rail stations' }
   ];
 
   function login() {
@@ -79,7 +79,7 @@
       <div class="login"><form id="f">
         <div class="brand"><img src="assets/favicon.svg" alt="">FleetPulse</div>
         <h1>Operations console</h1>
-        <label>Username<input name="u" value="kansai.ops" autocomplete="username" required></label>
+        <label>Username<input name="u" value="bengal.ops" autocomplete="username" required></label>
         <label>Password<input name="p" type="password" value="ops-secret" autocomplete="current-password" required></label>
         <button class="btn primary" type="submit">Sign in</button>
         <div class="quick">

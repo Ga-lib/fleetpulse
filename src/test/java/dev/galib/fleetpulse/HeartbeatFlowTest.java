@@ -1,7 +1,7 @@
 package dev.galib.fleetpulse;
 
 import static dev.galib.fleetpulse.Api.heartbeat;
-import static dev.galib.fleetpulse.Api.kansai;
+import static dev.galib.fleetpulse.Api.bengal;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.not;
@@ -36,9 +36,9 @@ class HeartbeatFlowTest {
 
     @Test
     void registrationReturnsTokenOnceAndDeviceStartsPending() {
-        Api.Registered d = Api.register(kansai(), false, 30);
+        Api.Registered d = Api.register(bengal(), false, 30);
         assertTrue(d.token().startsWith("fp_"));
-        kansai().get("/api/v1/devices/" + d.id()).then().statusCode(200)
+        bengal().get("/api/v1/devices/" + d.id()).then().statusCode(200)
                 .body("status", equalTo("PENDING"))
                 .body("$", not(hasKey("deviceToken")))
                 .body("$", not(hasKey("tokenHash")));
@@ -46,7 +46,7 @@ class HeartbeatFlowTest {
 
     @Test
     void wrongTokenAndUnknownDeviceGetTheSameAnswer() {
-        Api.Registered d = Api.register(kansai(), false, 30);
+        Api.Registered d = Api.register(bengal(), false, 30);
         heartbeat(new Api.Registered(d.id(), "fp_wrong", d.externalId()), null)
                 .statusCode(401).body("code", equalTo("INVALID_DEVICE_TOKEN"));
         heartbeat(new Api.Registered("00000000-0000-0000-0000-000000000000", d.token(), "x"), null)
@@ -55,72 +55,72 @@ class HeartbeatFlowTest {
 
     @Test
     void healthyHeartbeatBringsDeviceOnline() {
-        Api.Registered d = Api.register(kansai(), false, 30);
+        Api.Registered d = Api.register(bengal(), false, 30);
         heartbeat(d, null).statusCode(200).body("status", equalTo("ONLINE"));
-        kansai().get("/api/v1/devices/" + d.id()).then().body("status", equalTo("ONLINE"))
+        bengal().get("/api/v1/devices/" + d.id()).then().body("status", equalTo("ONLINE"))
                 .body("temperatureC", equalTo(6.0f));
     }
 
     @Test
     void silentDeviceGoesOfflineOpensOneIncidentAndRecoversByItself() {
-        Api.Registered d = Api.register(kansai(), false, 30);
+        Api.Registered d = Api.register(bengal(), false, 30);
         heartbeat(d, null).statusCode(200);
 
         clock.advance(Duration.ofSeconds(89));
         monitor.sweep();
-        kansai().get("/api/v1/devices/" + d.id()).then().body("status", equalTo("ONLINE"));
+        bengal().get("/api/v1/devices/" + d.id()).then().body("status", equalTo("ONLINE"));
 
         clock.advance(Duration.ofSeconds(2)); // 91 s > 3 missed beats of 30 s
         monitor.sweep();
-        kansai().get("/api/v1/devices/" + d.id()).then().body("status", equalTo("OFFLINE"));
-        Map<String, Object> incident = Api.onlyIncidentOf(kansai(), d);
+        bengal().get("/api/v1/devices/" + d.id()).then().body("status", equalTo("OFFLINE"));
+        Map<String, Object> incident = Api.onlyIncidentOf(bengal(), d);
         assertEquals("HEARTBEAT_MISSED", incident.get("type"));
         assertEquals("P2", incident.get("severity"));
         assertEquals("OPEN", incident.get("status"));
 
         clock.advance(Duration.ofSeconds(30));
         monitor.sweep();
-        assertEquals(1, Api.incidentsOf(kansai(), d).size(), "no duplicate incident while still silent");
+        assertEquals(1, Api.incidentsOf(bengal(), d).size(), "no duplicate incident while still silent");
 
         heartbeat(d, null).statusCode(200).body("status", equalTo("ONLINE"));
-        Map<String, Object> resolved = Api.onlyIncidentOf(kansai(), d);
+        Map<String, Object> resolved = Api.onlyIncidentOf(bengal(), d);
         assertEquals("RESOLVED", resolved.get("status"));
         assertEquals("system", resolved.get("resolvedBy"));
-        List<String> kinds = kansai().get("/api/v1/incidents/" + resolved.get("id")).then().statusCode(200)
+        List<String> kinds = bengal().get("/api/v1/incidents/" + resolved.get("id")).then().statusCode(200)
                 .extract().jsonPath().getList("timeline.kind");
         assertEquals(List.of("OPENED", "AUTO_RESOLVED"), kinds);
     }
 
     @Test
     void outageOfACriticalDeviceIsP1() {
-        Api.Registered d = Api.register(kansai(), true, 15);
+        Api.Registered d = Api.register(bengal(), true, 15);
         heartbeat(d, null).statusCode(200);
         clock.advance(Duration.ofSeconds(46));
         monitor.sweep();
-        assertEquals("P1", Api.onlyIncidentOf(kansai(), d).get("severity"));
+        assertEquals("P1", Api.onlyIncidentOf(bengal(), d).get("severity"));
     }
 
     @Test
     void faultCodeOpensIncidentWithCatalogueSeverityAndClosesWhenHealthy() {
-        Api.Registered d = Api.register(kansai(), false, 30);
+        Api.Registered d = Api.register(bengal(), false, 30);
         heartbeat(d, "TAMPER").statusCode(200).body("status", equalTo("DEGRADED"));
         heartbeat(d, "TAMPER").statusCode(200);
 
-        Map<String, Object> incident = Api.onlyIncidentOf(kansai(), d);
+        Map<String, Object> incident = Api.onlyIncidentOf(bengal(), d);
         assertEquals("DEVICE_FAULT", incident.get("type"));
         assertEquals("P1", incident.get("severity"));
         assertEquals("TAMPER", incident.get("errorCode"));
-        kansai().get("/api/v1/incidents/" + incident.get("id")).then()
+        bengal().get("/api/v1/incidents/" + incident.get("id")).then()
                 .body("incident.title", startsWith("Tamper alarm"))
                 .body("incident.assignedTo", equalTo("L1 on-call engineer"));
 
         heartbeat(d, null).statusCode(200).body("status", equalTo("ONLINE"));
-        assertEquals("RESOLVED", Api.onlyIncidentOf(kansai(), d).get("status"));
+        assertEquals("RESOLVED", Api.onlyIncidentOf(bengal(), d).get("status"));
     }
 
     @Test
     void invalidHeartbeatIsRejected() {
-        Api.Registered d = Api.register(kansai(), false, 30);
+        Api.Registered d = Api.register(bengal(), false, 30);
         given().contentType(ContentType.JSON).header("X-Device-Token", d.token())
                 .body(Map.of("errorCode", "lower case!", "temperatureC", 999))
                 .post("/ingest/v1/devices/" + d.id() + "/heartbeat")
