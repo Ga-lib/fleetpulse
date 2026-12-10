@@ -81,7 +81,7 @@ Unknown codes are treated as P2 so nothing is silently ignored.
 
 ## Tenant isolation
 
-![The second company sees only its own metro station kiosks](docs/img/tenant-metro.jpg)
+![The second company sees only its own metro station kiosks; its critical kiosk outage has escalated to L3](docs/img/tenant-metro.jpg)
 
 ## API
 
