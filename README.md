@@ -31,6 +31,11 @@ incident. Each company sees and acts on only its own fleet.
 
 ## Live demo
 
+**<https://fleetpulse-vqne.onrender.com>** · API docs: <https://fleetpulse-vqne.onrender.com/q/swagger-ui>
+
+It runs on a free hosting plan: after 15 minutes without visitors it sleeps, so the first request takes about a
+minute to wake it, and the in-memory demo data starts fresh each time (the first incidents appear within a minute).
+
 The demo runs two companies with a simulated fleet that sends real heartbeats and now and then goes silent or
 reports faults (cash jams, low stock, tamper alarms), so the queue fills and escalates on its own.
 
