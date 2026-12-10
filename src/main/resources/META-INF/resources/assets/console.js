@@ -227,8 +227,8 @@
     try {
       const r = await api(`/api/v1/incidents/${id}/${action}`, { method: 'POST', body: { note: note || null } });
       toast(`Incident #${id} ${r.incident.status.toLowerCase()}.`);
-      const note = drawer.querySelector('#note');
-      if (note) note.value = '';
+      const noteBox = drawer.querySelector('#note');
+      if (noteBox) noteBox.value = '';
     } catch (e) {
       toast(e.message, true);
     } finally {
@@ -250,7 +250,8 @@
     }
     if (openIncident !== id) return;
     const typing = drawer.querySelector('textarea');
-    const draft = typing ? typing.value : '';
+    // keep an unsent note only while the same incident refreshes, never when another one is opened
+    const draft = quiet && typing ? typing.value : '';
     if (quiet && typing && document.activeElement === typing) {
       drawer.querySelector('.timeline').innerHTML = timeline(d.timeline);
       return;
